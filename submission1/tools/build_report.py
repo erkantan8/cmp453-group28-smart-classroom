@@ -292,8 +292,10 @@ bullets([
     "**Automation rules.** A rule has a classroom, a conjunctive list of conditions and an ordered list of "
     "actions. Conditions follow the Composite pattern: `ComparisonCondition` is the leaf (equality, greater-than, "
     "less-than), `AndCondition` combines two or more conditions and `TemporalCondition` wraps one condition with a "
-    "duration. This covers every condition type in section 3.8, and the types nest, e.g. a temporal condition over "
-    "an AND. Comparisons test classroom state variables (`Quantity`) rather than individual sensors, because "
+    "duration. This covers every condition type in section 3.8, and the types nest. Both forms of AND are "
+    "deliberate: the list mirrors the specification (\"one or more conditions\", relationship 6), while "
+    "`AndCondition` is needed when an AND sits inside another condition, e.g. \"occupied and warmer than 26 °C "
+    "for 10 minutes\" = `TemporalCondition(10, AndCondition(…))`, which a flat list cannot express. Comparisons test classroom state variables (`Quantity`) rather than individual sensors, because "
     "rules are evaluated on the classroom's digital state (OR-02, OR-03). R-03's \"90% of capacity\" is written as "
     "`thresholdKind = PERCENT_OF_CAPACITY`, so the rule stays correct when the capacity changes. Actions are "
     "`TurnOnAction`, `TurnOffAction` and `SetModeAction` (all `DeviceAction`s with one target) and `NotifyAction`.",
@@ -307,7 +309,13 @@ bullets([
     "optional scripted readings. Current occupancy, temperature and illuminance, current device states, rule "
     "timers, the event log and notifications are runtime state of the Submission 2 simulator (the initial state "
     "may also be supplied as a JSON input file). For this reason DC-11 is a runtime check; the model only checks "
-    "the scripted occupancy values it contains.",
+    "the scripted occupancy values it contains. This follows the course guideline (Session 1 guide) that runtime "
+    "values usually do not belong in the metamodel. Occupancy (3.6) and the environmental measurements (3.7) are "
+    "therefore represented by everything a designer specifies about them: the measured quantity "
+    "(`Quantity::OCCUPANCY`, `TEMPERATURE`, `ILLUMINANCE`), the sensor that measures it (`OccupancySensor`, "
+    "`TemperatureSensor`, `IlluminanceSensor`), the rule conditions that test it "
+    "(`ComparisonCondition.quantity`) and its scenario values (`ScriptedReading`). Registered enrollment stays a "
+    "separate attribute (`Course.registeredStudents`), as section 3.6 requires.",
     "**Types as subclasses.** Equipment and sensor types are concrete subclasses of abstract classes instead of a "
     "type attribute. This enforces DC-06 and DC-07 by structure, gives HVAC its mode without putting an unused mode "
     "on lights and projectors, and lets DSL references be typed. The alternative, a type enumeration with an "
@@ -398,11 +406,14 @@ table([800, 2300, 3560, 2700], ["ID", "Requirement (short)", "Metamodel element(
      "ScheduleEntry (day, startTime, endTime, course), TimeOfDay, DayOfWeek, Classroom.schedule",
      "DC08_StartBeforeEnd, DC09_NoScheduleConflict, DC10_EnrollmentWithinCapacity, WF05_ValidTimeOfDay"],
     ["3.6", "Occupancy: current number of people, from occupancy sensors; distinct from enrollment",
-     "Runtime state of the simulator; Quantity::OCCUPANCY, OccupancySensor, ScriptedReading. Enrollment is "
-     "Course.registeredStudents (a separate attribute)", "DC11_ScriptedOccupancyValid (runtime check in Submission 2)"],
+     "Quantity::OCCUPANCY (state variable), OccupancySensor (source), ComparisonCondition.quantity (tested by rules, "
+     "incl. ThresholdKind::PERCENT_OF_CAPACITY), ScriptedReading (scenario values); the current value is simulator "
+     "runtime state. Enrollment is the separate attribute Course.registeredStudents",
+     "DC11_ScriptedOccupancyValid (+ runtime check in Submission 2), WF06_PercentOnlyForOccupancy"],
     ["3.7", "Environmental measurements: temperature (°C), illuminance (lux)",
-     "Quantity::TEMPERATURE / ILLUMINANCE, TemperatureSensor, IlluminanceSensor, ScriptedReading.value; current "
-     "values are simulator runtime state", "–"],
+     "Quantity::TEMPERATURE / ILLUMINANCE (state variables), TemperatureSensor, IlluminanceSensor (sources), "
+     "ComparisonCondition.quantity (tested by rules), ScriptedReading.value (scenario values); the current values "
+     "are simulator runtime state", "WF07_NonNegativeThreshold"],
     ["3.8", "Automation rule: unique name, conditions (=, >, <, AND, temporal), actions",
      "AutomationRule, Condition, ComparisonCondition, ComparisonOperator, ThresholdKind, AndCondition, "
      "TemporalCondition, Quantity", "WF02_UniqueRuleName, WF06_PercentOnlyForOccupancy, WF07_NonNegativeThreshold, "
