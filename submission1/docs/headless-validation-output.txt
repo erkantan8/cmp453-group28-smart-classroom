@@ -1,0 +1,23 @@
+== model/classroom.ecore
+  Validation completed successfully (no problems)
+0    WARN  ThreadLocalExecutor - Concurrent EnvironmentFactory instances inhibit local thread Executor passing.
+	See https://wiki.eclipse.org/OCL/FAQ#Concurrent_EnvironmentFactory_instances
+  OCL expressions parsed: 24 ok, 0 failed
+
+== examples/eng101-valid.xmi
+  Validation completed successfully (no problems)
+
+== examples/eng101-invalid.xmi
+  [ERROR] The 'DC01_UniqueClassroomId' constraint is violated on 'Classroom Twin Model EngineeringBuildingInvalid'
+  [ERROR] The 'DC03_UniqueEquipmentId' constraint is violated on 'Classroom Engineering Building Smart Classroom'
+  [ERROR] The 'DC04_UniqueSensorId' constraint is violated on 'Classroom Engineering Building Smart Classroom'
+  [ERROR] The 'DC09_NoScheduleConflict' constraint is violated on 'Classroom Engineering Building Smart Classroom'
+  [ERROR] The 'DC10_EnrollmentWithinCapacity' constraint is violated on 'Classroom Engineering Building Smart Classroom'
+  [ERROR] The 'DC08_StartBeforeEnd' constraint is violated on 'Schedule Entry TUESDAY'
+  [ERROR] The 'DC02_PositiveCapacity' constraint is violated on 'Classroom Duplicate Id Classroom'
+  [ERROR] The 'DC13_ActionTargetInRuleClassroom' constraint is violated on 'Automation Rule R-01'
+  [ERROR] The 'DC14_SetModeTargetsHVAC' constraint is violated on 'Set Mode Action COOLING'
+  [ERROR] The feature 'actions' of 'Automation Rule R-03' with 0 values must have at least 1 values
+  [ERROR] The 'DC15_PositiveSimulationParameters' constraint is violated on 'Simulation ENG-101 Monday Session'
+  [ERROR] The 'DC11_ScriptedOccupancyValid' constraint is violated on 'Simulation ENG-101 Monday Session'
+  -> 12 problem(s)

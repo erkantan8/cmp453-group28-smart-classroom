@@ -1,0 +1,207 @@
+import ecore : 'http://www.eclipse.org/emf/2002/Ecore';
+
+package classroom : classroom = 'http://www.hacettepe.edu.tr/cmp453/group28/classroom'
+{
+    class ClassroomTwinModel
+    {
+        attribute name : ecore::EString[1];
+        property classrooms : Classroom[*] { composes };
+        property courses : Course[*] { composes };
+        property notificationService : NotificationService[?] { composes };
+        property rules : AutomationRule[*] { composes };
+        property simulations : Simulation[*] { composes };
+        invariant DC01_UniqueClassroomId:
+            classrooms->isUnique(c | c.id);
+        invariant WF01_UniqueCourseCode:
+            courses->isUnique(c | c.code);
+        invariant WF02_UniqueRuleName:
+            rules->isUnique(r | r.name);
+    }
+    class Classroom
+    {
+        attribute id : ecore::EString[1];
+        attribute name : ecore::EString[?];
+        attribute capacity : ecore::EInt[?];
+        attribute floor : ecore::EInt[?];
+        property equipment : Equipment[*] { composes };
+        property sensors#classroom : Sensor[*] { composes };
+        property schedule : ScheduleEntry[*] { composes };
+        invariant DC02_PositiveCapacity:
+            capacity > 0;
+        invariant DC03_UniqueEquipmentId:
+            equipment->isUnique(e | e.id);
+        invariant DC04_UniqueSensorId:
+            sensors->isUnique(s | s.id);
+        invariant DC09_NoScheduleConflict:
+            schedule->forAll(a, b | (a <> b and a.day = b.day and a.course <> b.course
+                and a.startTime <> null and a.endTime <> null and b.startTime <> null and b.endTime <> null)
+              implies (a.endTime.toMinutes() <= b.startTime.toMinutes()
+                       or b.endTime.toMinutes() <= a.startTime.toMinutes()));
+        invariant DC10_EnrollmentWithinCapacity:
+            schedule->forAll(e | e.course <> null implies e.course.registeredStudents <= capacity);
+    }
+    abstract class Equipment
+    {
+        attribute id : ecore::EString[1];
+        attribute initialState : DeviceState[?] = 'OFF';
+    }
+    class Projector extends Equipment
+    {
+    }
+    class Light extends Equipment
+    {
+    }
+    class HVAC extends Equipment
+    {
+        attribute initialMode : HVACMode[?] = 'OFF';
+    }
+    abstract class Sensor
+    {
+        attribute id : ecore::EString[1];
+        attribute measurementInterval : ecore::EInt[?];
+        property classroom#sensors : Classroom[1];
+        invariant WF03_PositiveMeasurementInterval:
+            measurementInterval > 0;
+    }
+    class OccupancySensor extends Sensor
+    {
+    }
+    class TemperatureSensor extends Sensor
+    {
+    }
+    class IlluminanceSensor extends Sensor
+    {
+    }
+    class Course
+    {
+        attribute code : ecore::EString[1];
+        attribute name : ecore::EString[?];
+        attribute registeredStudents : ecore::EInt[?];
+        invariant WF04_NonNegativeEnrollment:
+            registeredStudents >= 0;
+    }
+    class ScheduleEntry
+    {
+        attribute day : DayOfWeek[?];
+        property startTime : TimeOfDay[1] { composes };
+        property endTime : TimeOfDay[1] { composes };
+        property course : Course[1];
+        invariant DC08_StartBeforeEnd:
+            (startTime <> null and endTime <> null) implies startTime.toMinutes() < endTime.toMinutes();
+    }
+    class TimeOfDay
+    {
+        operation toMinutes() : ecore::EInt[1]
+        {
+            body: hour * 60 + minute;
+        }
+        attribute hour : ecore::EInt[?];
+        attribute minute : ecore::EInt[?];
+        invariant WF05_ValidTimeOfDay:
+            hour >= 0 and hour <= 23 and minute >= 0 and minute <= 59;
+    }
+    class NotificationService
+    {
+        attribute name : ecore::EString[1];
+    }
+    class AutomationRule
+    {
+        attribute name : ecore::EString[1];
+        property classroom : Classroom[1];
+        property conditions : Condition[1..*] { composes };
+        property actions : Action[1..*] { composes };
+        invariant DC13_ActionTargetInRuleClassroom:
+            classroom <> null implies actions->forAll(a | a.oclIsKindOf(DeviceAction) implies
+                classroom.equipment->includes(a.oclAsType(DeviceAction).target));
+    }
+    abstract class Condition
+    {
+    }
+    class ComparisonCondition extends Condition
+    {
+        attribute quantity : Quantity[?];
+        attribute operator : ComparisonOperator[?];
+        attribute threshold : ecore::EDouble[?];
+        attribute thresholdKind : ThresholdKind[?] = 'ABSOLUTE';
+        invariant WF06_PercentOnlyForOccupancy:
+            thresholdKind = ThresholdKind::PERCENT_OF_CAPACITY implies
+                (quantity = Quantity::OCCUPANCY and threshold > 0 and threshold <= 100);
+        invariant WF07_NonNegativeThreshold:
+            quantity <> Quantity::TEMPERATURE implies threshold >= 0;
+    }
+    class AndCondition extends Condition
+    {
+        property operands : Condition[2..*] { composes };
+    }
+    class TemporalCondition extends Condition
+    {
+        attribute durationMinutes : ecore::EInt[?];
+        property condition : Condition[1] { composes };
+        invariant WF08_PositiveTemporalDuration:
+            durationMinutes > 0;
+    }
+    abstract class Action
+    {
+    }
+    abstract class DeviceAction extends Action
+    {
+        property target : Equipment[1];
+    }
+    class TurnOnAction extends DeviceAction
+    {
+    }
+    class TurnOffAction extends DeviceAction
+    {
+    }
+    class SetModeAction extends DeviceAction
+    {
+        attribute mode : HVACMode[?];
+        invariant DC14_SetModeTargetsHVAC:
+            target <> null implies target.oclIsKindOf(HVAC);
+    }
+    class NotifyAction extends Action
+    {
+        attribute message : ecore::EString[1];
+        attribute level : NotificationLevel[?] = 'WARNING';
+        property service : NotificationService[1];
+        invariant WF09_NonEmptyMessage:
+            message <> null and message.size() > 0;
+    }
+    class Simulation
+    {
+        attribute name : ecore::EString[1];
+        property classroom : Classroom[1];
+        attribute day : DayOfWeek[?];
+        property startTime : TimeOfDay[1] { composes };
+        attribute durationMinutes : ecore::EInt[?];
+        attribute timeStepMinutes : ecore::EInt[?] = '5';
+        property readings : ScriptedReading[*] { composes };
+        invariant DC15_PositiveSimulationParameters:
+            durationMinutes > 0 and timeStepMinutes > 0;
+        invariant WF10_StepNotLongerThanDuration:
+            timeStepMinutes <= durationMinutes;
+        invariant WF11_ReadingSensorInClassroom:
+            classroom <> null implies readings->forAll(r | r.sensor <> null implies classroom.sensors->includes(r.sensor));
+        invariant WF12_ReadingWithinSimulationWindow:
+            startTime <> null implies readings->forAll(r | r.time <> null implies
+                (r.time.toMinutes() >= startTime.toMinutes()
+                 and r.time.toMinutes() <= startTime.toMinutes() + durationMinutes));
+        invariant DC11_ScriptedOccupancyValid:
+            classroom <> null implies readings->forAll(r |
+                (r.sensor <> null and r.sensor.oclIsKindOf(OccupancySensor)) implies
+                (r.value >= 0 and r.value <= classroom.capacity and r.value.floor() = r.value));
+    }
+    class ScriptedReading
+    {
+        property time : TimeOfDay[1] { composes };
+        property sensor : Sensor[1];
+        attribute value : ecore::EDouble[?];
+    }
+    enum DayOfWeek { literal MONDAY; literal TUESDAY; literal WEDNESDAY; literal THURSDAY; literal FRIDAY; literal SATURDAY; literal SUNDAY; }
+    enum DeviceState { literal OFF; literal ON; }
+    enum HVACMode { literal OFF; literal HEATING; literal COOLING; literal AUTOMATIC; }
+    enum Quantity { literal OCCUPANCY; literal TEMPERATURE; literal ILLUMINANCE; }
+    enum ComparisonOperator { literal EQUAL; literal GREATER_THAN; literal LESS_THAN; }
+    enum ThresholdKind { literal ABSOLUTE; literal PERCENT_OF_CAPACITY; }
+    enum NotificationLevel { literal INFO; literal WARNING; literal CRITICAL; }
+}

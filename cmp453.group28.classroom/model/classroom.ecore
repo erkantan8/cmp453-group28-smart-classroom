@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="classroom" nsURI="http://www.hacettepe.edu.tr/cmp453/group28/classroom" nsPrefix="classroom">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+    <details key="invocationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="settingDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+  </eAnnotations>
+  <eClassifiers xsi:type="ecore:EClass" name="ClassroomTwinModel">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="DC01_UniqueClassroomId WF01_UniqueCourseCode WF02_UniqueRuleName"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="DC01_UniqueClassroomId" value="classrooms-&gt;isUnique(c | c.id)"/>
+      <details key="WF01_UniqueCourseCode" value="courses-&gt;isUnique(c | c.code)"/>
+      <details key="WF02_UniqueRuleName" value="rules-&gt;isUnique(r | r.name)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="classrooms" upperBound="-1" eType="#//Classroom" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="courses" upperBound="-1" eType="#//Course" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="notificationService" eType="#//NotificationService" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="rules" upperBound="-1" eType="#//AutomationRule" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="simulations" upperBound="-1" eType="#//Simulation" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Classroom">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="DC02_PositiveCapacity DC03_UniqueEquipmentId DC04_UniqueSensorId DC09_NoScheduleConflict DC10_EnrollmentWithinCapacity"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="DC02_PositiveCapacity" value="capacity &gt; 0"/>
+      <details key="DC03_UniqueEquipmentId" value="equipment-&gt;isUnique(e | e.id)"/>
+      <details key="DC04_UniqueSensorId" value="sensors-&gt;isUnique(s | s.id)"/>
+      <details key="DC09_NoScheduleConflict" value="schedule-&gt;forAll(a, b | (a &lt;&gt; b and a.day = b.day and a.course &lt;&gt; b.course&#xA;    and a.startTime &lt;&gt; null and a.endTime &lt;&gt; null and b.startTime &lt;&gt; null and b.endTime &lt;&gt; null)&#xA;  implies (a.endTime.toMinutes() &lt;= b.startTime.toMinutes()&#xA;           or b.endTime.toMinutes() &lt;= a.startTime.toMinutes()))"/>
+      <details key="DC10_EnrollmentWithinCapacity" value="schedule-&gt;forAll(e | e.course &lt;&gt; null implies e.course.registeredStudents &lt;= capacity)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="id" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="capacity" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="floor" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="equipment" upperBound="-1" eType="#//Equipment" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="sensors" upperBound="-1" eType="#//Sensor" containment="true" eOpposite="#//Sensor/classroom"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="schedule" upperBound="-1" eType="#//ScheduleEntry" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Equipment" abstract="true">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="id" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="initialState" eType="#//DeviceState" defaultValueLiteral="OFF"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Projector" eSuperTypes="#//Equipment">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Light" eSuperTypes="#//Equipment">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="HVAC" eSuperTypes="#//Equipment">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="initialMode" eType="#//HVACMode" defaultValueLiteral="OFF"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Sensor" abstract="true">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="WF03_PositiveMeasurementInterval"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="WF03_PositiveMeasurementInterval" value="measurementInterval &gt; 0"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="id" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="measurementInterval" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="classroom" lowerBound="1" eType="#//Classroom" eOpposite="#//Classroom/sensors"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="OccupancySensor" eSuperTypes="#//Sensor">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="TemperatureSensor" eSuperTypes="#//Sensor">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="IlluminanceSensor" eSuperTypes="#//Sensor">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Course">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="WF04_NonNegativeEnrollment"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="WF04_NonNegativeEnrollment" value="registeredStudents &gt;= 0"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="code" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="registeredStudents" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ScheduleEntry">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="DC08_StartBeforeEnd"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="DC08_StartBeforeEnd" value="(startTime &lt;&gt; null and endTime &lt;&gt; null) implies startTime.toMinutes() &lt; endTime.toMinutes()"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="day" eType="#//DayOfWeek"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="startTime" lowerBound="1" eType="#//TimeOfDay" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="endTime" lowerBound="1" eType="#//TimeOfDay" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="course" lowerBound="1" eType="#//Course"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="TimeOfDay">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="WF05_ValidTimeOfDay"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="WF05_ValidTimeOfDay" value="hour &gt;= 0 and hour &lt;= 23 and minute &gt;= 0 and minute &lt;= 59"/>
+    </eAnnotations>
+    <eOperations name="toMinutes" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+        <details key="body" value="hour * 60 + minute"/>
+      </eAnnotations>
+    </eOperations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="hour" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="minute" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="NotificationService">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="AutomationRule">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="DC13_ActionTargetInRuleClassroom"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="DC13_ActionTargetInRuleClassroom" value="classroom &lt;&gt; null implies actions-&gt;forAll(a | a.oclIsKindOf(DeviceAction) implies&#xA;    classroom.equipment-&gt;includes(a.oclAsType(DeviceAction).target))"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="classroom" lowerBound="1" eType="#//Classroom"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="conditions" lowerBound="1" upperBound="-1" eType="#//Condition" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="actions" lowerBound="1" upperBound="-1" eType="#//Action" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Condition" abstract="true">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ComparisonCondition" eSuperTypes="#//Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="WF06_PercentOnlyForOccupancy WF07_NonNegativeThreshold"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="WF06_PercentOnlyForOccupancy" value="thresholdKind = ThresholdKind::PERCENT_OF_CAPACITY implies&#xA;    (quantity = Quantity::OCCUPANCY and threshold &gt; 0 and threshold &lt;= 100)"/>
+      <details key="WF07_NonNegativeThreshold" value="quantity &lt;&gt; Quantity::TEMPERATURE implies threshold &gt;= 0"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="quantity" eType="#//Quantity"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="operator" eType="#//ComparisonOperator"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="threshold" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="thresholdKind" eType="#//ThresholdKind" defaultValueLiteral="ABSOLUTE"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="AndCondition" eSuperTypes="#//Condition">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="operands" lowerBound="2" upperBound="-1" eType="#//Condition" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="TemporalCondition" eSuperTypes="#//Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="WF08_PositiveTemporalDuration"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="WF08_PositiveTemporalDuration" value="durationMinutes &gt; 0"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="durationMinutes" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="condition" lowerBound="1" eType="#//Condition" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Action" abstract="true">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DeviceAction" abstract="true" eSuperTypes="#//Action">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="target" lowerBound="1" eType="#//Equipment"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="TurnOnAction" eSuperTypes="#//DeviceAction">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="TurnOffAction" eSuperTypes="#//DeviceAction">
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="SetModeAction" eSuperTypes="#//DeviceAction">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="DC14_SetModeTargetsHVAC"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="DC14_SetModeTargetsHVAC" value="target &lt;&gt; null implies target.oclIsKindOf(HVAC)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="mode" eType="#//HVACMode"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="NotifyAction" eSuperTypes="#//Action">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="WF09_NonEmptyMessage"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="WF09_NonEmptyMessage" value="message &lt;&gt; null and message.size() &gt; 0"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="message" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="level" eType="#//NotificationLevel" defaultValueLiteral="WARNING"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="service" lowerBound="1" eType="#//NotificationService"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Simulation">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="DC15_PositiveSimulationParameters WF10_StepNotLongerThanDuration WF11_ReadingSensorInClassroom WF12_ReadingWithinSimulationWindow DC11_ScriptedOccupancyValid"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="DC15_PositiveSimulationParameters" value="durationMinutes &gt; 0 and timeStepMinutes &gt; 0"/>
+      <details key="WF10_StepNotLongerThanDuration" value="timeStepMinutes &lt;= durationMinutes"/>
+      <details key="WF11_ReadingSensorInClassroom" value="classroom &lt;&gt; null implies readings-&gt;forAll(r | r.sensor &lt;&gt; null implies classroom.sensors-&gt;includes(r.sensor))"/>
+      <details key="WF12_ReadingWithinSimulationWindow" value="startTime &lt;&gt; null implies readings-&gt;forAll(r | r.time &lt;&gt; null implies&#xA;    (r.time.toMinutes() &gt;= startTime.toMinutes()&#xA;     and r.time.toMinutes() &lt;= startTime.toMinutes() + durationMinutes))"/>
+      <details key="DC11_ScriptedOccupancyValid" value="classroom &lt;&gt; null implies readings-&gt;forAll(r |&#xA;    (r.sensor &lt;&gt; null and r.sensor.oclIsKindOf(OccupancySensor)) implies&#xA;    (r.value &gt;= 0 and r.value &lt;= classroom.capacity and r.value.floor() = r.value))"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="classroom" lowerBound="1" eType="#//Classroom"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="day" eType="#//DayOfWeek"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="startTime" lowerBound="1" eType="#//TimeOfDay" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="durationMinutes" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="timeStepMinutes" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt" defaultValueLiteral="5"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="readings" upperBound="-1" eType="#//ScriptedReading" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ScriptedReading">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="time" lowerBound="1" eType="#//TimeOfDay" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="sensor" lowerBound="1" eType="#//Sensor"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="DayOfWeek">
+    <eLiterals name="MONDAY"/>
+    <eLiterals name="TUESDAY" value="1"/>
+    <eLiterals name="WEDNESDAY" value="2"/>
+    <eLiterals name="THURSDAY" value="3"/>
+    <eLiterals name="FRIDAY" value="4"/>
+    <eLiterals name="SATURDAY" value="5"/>
+    <eLiterals name="SUNDAY" value="6"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="DeviceState">
+    <eLiterals name="OFF"/>
+    <eLiterals name="ON" value="1"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="HVACMode">
+    <eLiterals name="OFF"/>
+    <eLiterals name="HEATING" value="1"/>
+    <eLiterals name="COOLING" value="2"/>
+    <eLiterals name="AUTOMATIC" value="3"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="Quantity">
+    <eLiterals name="OCCUPANCY"/>
+    <eLiterals name="TEMPERATURE" value="1"/>
+    <eLiterals name="ILLUMINANCE" value="2"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="ComparisonOperator">
+    <eLiterals name="EQUAL"/>
+    <eLiterals name="GREATER_THAN" value="1"/>
+    <eLiterals name="LESS_THAN" value="2"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="ThresholdKind">
+    <eLiterals name="ABSOLUTE"/>
+    <eLiterals name="PERCENT_OF_CAPACITY" value="1"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="NotificationLevel">
+    <eLiterals name="INFO"/>
+    <eLiterals name="WARNING" value="1"/>
+    <eLiterals name="CRITICAL" value="2"/>
+  </eClassifiers>
+</ecore:EPackage>

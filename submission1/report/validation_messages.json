@@ -1,0 +1,14 @@
+{
+  "DC01": "The 'DC01_UniqueClassroomId' constraint is violated on 'Classroom Twin Model EngineeringBuildingInvalid'",
+  "DC03": "The 'DC03_UniqueEquipmentId' constraint is violated on 'Classroom Engineering Building Smart Classroom'",
+  "DC04": "The 'DC04_UniqueSensorId' constraint is violated on 'Classroom Engineering Building Smart Classroom'",
+  "DC09": "The 'DC09_NoScheduleConflict' constraint is violated on 'Classroom Engineering Building Smart Classroom'",
+  "DC10": "The 'DC10_EnrollmentWithinCapacity' constraint is violated on 'Classroom Engineering Building Smart Classroom'",
+  "DC08": "The 'DC08_StartBeforeEnd' constraint is violated on 'Schedule Entry TUESDAY'",
+  "DC02": "The 'DC02_PositiveCapacity' constraint is violated on 'Classroom Duplicate Id Classroom'",
+  "DC13": "The 'DC13_ActionTargetInRuleClassroom' constraint is violated on 'Automation Rule R-01'",
+  "DC14": "The 'DC14_SetModeTargetsHVAC' constraint is violated on 'Set Mode Action COOLING'",
+  "DC12": "The feature 'actions' of 'Automation Rule R-03' with 0 values must have at least 1 values",
+  "DC15": "The 'DC15_PositiveSimulationParameters' constraint is violated on 'Simulation ENG-101 Monday Session'",
+  "DC11": "The 'DC11_ScriptedOccupancyValid' constraint is violated on 'Simulation ENG-101 Monday Session'"
+}

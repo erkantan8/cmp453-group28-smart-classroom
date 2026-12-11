@@ -1,0 +1,117 @@
+[
+  {
+    "class": "ClassroomTwinModel",
+    "name": "DC01_UniqueClassroomId",
+    "expr": "classrooms->isUnique(c | c.id)"
+  },
+  {
+    "class": "ClassroomTwinModel",
+    "name": "WF01_UniqueCourseCode",
+    "expr": "courses->isUnique(c | c.code)"
+  },
+  {
+    "class": "ClassroomTwinModel",
+    "name": "WF02_UniqueRuleName",
+    "expr": "rules->isUnique(r | r.name)"
+  },
+  {
+    "class": "Classroom",
+    "name": "DC02_PositiveCapacity",
+    "expr": "capacity > 0"
+  },
+  {
+    "class": "Classroom",
+    "name": "DC03_UniqueEquipmentId",
+    "expr": "equipment->isUnique(e | e.id)"
+  },
+  {
+    "class": "Classroom",
+    "name": "DC04_UniqueSensorId",
+    "expr": "sensors->isUnique(s | s.id)"
+  },
+  {
+    "class": "Classroom",
+    "name": "DC09_NoScheduleConflict",
+    "expr": "schedule->forAll(a, b | (a <> b and a.day = b.day and a.course <> b.course\n    and a.startTime <> null and a.endTime <> null and b.startTime <> null and b.endTime <> null)\n  implies (a.endTime.toMinutes() <= b.startTime.toMinutes()\n           or b.endTime.toMinutes() <= a.startTime.toMinutes()))"
+  },
+  {
+    "class": "Classroom",
+    "name": "DC10_EnrollmentWithinCapacity",
+    "expr": "schedule->forAll(e | e.course <> null implies e.course.registeredStudents <= capacity)"
+  },
+  {
+    "class": "Sensor",
+    "name": "WF03_PositiveMeasurementInterval",
+    "expr": "measurementInterval > 0"
+  },
+  {
+    "class": "Course",
+    "name": "WF04_NonNegativeEnrollment",
+    "expr": "registeredStudents >= 0"
+  },
+  {
+    "class": "ScheduleEntry",
+    "name": "DC08_StartBeforeEnd",
+    "expr": "(startTime <> null and endTime <> null) implies startTime.toMinutes() < endTime.toMinutes()"
+  },
+  {
+    "class": "TimeOfDay",
+    "name": "WF05_ValidTimeOfDay",
+    "expr": "hour >= 0 and hour <= 23 and minute >= 0 and minute <= 59"
+  },
+  {
+    "class": "AutomationRule",
+    "name": "DC13_ActionTargetInRuleClassroom",
+    "expr": "classroom <> null implies actions->forAll(a | a.oclIsKindOf(DeviceAction) implies\n    classroom.equipment->includes(a.oclAsType(DeviceAction).target))"
+  },
+  {
+    "class": "ComparisonCondition",
+    "name": "WF06_PercentOnlyForOccupancy",
+    "expr": "thresholdKind = ThresholdKind::PERCENT_OF_CAPACITY implies\n    (quantity = Quantity::OCCUPANCY and threshold > 0 and threshold <= 100)"
+  },
+  {
+    "class": "ComparisonCondition",
+    "name": "WF07_NonNegativeThreshold",
+    "expr": "quantity <> Quantity::TEMPERATURE implies threshold >= 0"
+  },
+  {
+    "class": "TemporalCondition",
+    "name": "WF08_PositiveTemporalDuration",
+    "expr": "durationMinutes > 0"
+  },
+  {
+    "class": "SetModeAction",
+    "name": "DC14_SetModeTargetsHVAC",
+    "expr": "target <> null implies target.oclIsKindOf(HVAC)"
+  },
+  {
+    "class": "NotifyAction",
+    "name": "WF09_NonEmptyMessage",
+    "expr": "message <> null and message.size() > 0"
+  },
+  {
+    "class": "Simulation",
+    "name": "DC15_PositiveSimulationParameters",
+    "expr": "durationMinutes > 0 and timeStepMinutes > 0"
+  },
+  {
+    "class": "Simulation",
+    "name": "WF10_StepNotLongerThanDuration",
+    "expr": "timeStepMinutes <= durationMinutes"
+  },
+  {
+    "class": "Simulation",
+    "name": "WF11_ReadingSensorInClassroom",
+    "expr": "classroom <> null implies readings->forAll(r | r.sensor <> null implies classroom.sensors->includes(r.sensor))"
+  },
+  {
+    "class": "Simulation",
+    "name": "WF12_ReadingWithinSimulationWindow",
+    "expr": "startTime <> null implies readings->forAll(r | r.time <> null implies\n    (r.time.toMinutes() >= startTime.toMinutes()\n     and r.time.toMinutes() <= startTime.toMinutes() + durationMinutes))"
+  },
+  {
+    "class": "Simulation",
+    "name": "DC11_ScriptedOccupancyValid",
+    "expr": "classroom <> null implies readings->forAll(r |\n    (r.sensor <> null and r.sensor.oclIsKindOf(OccupancySensor)) implies\n    (r.value >= 0 and r.value <= classroom.capacity and r.value.floor() = r.value))"
+  }
+]

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Deliberately INVALID copy of the ENG-101 model. Each violation is placed on its own element:
+    DC-01  second classroom reuses id ENG-101                         (ClassroomTwinModel)
+    DC-02  second classroom has capacity 0                            (classrooms.1)
+    DC-03  equipment id L1 used twice in ENG-101                      (classrooms.0)
+    DC-04  sensor id OS1 used twice in ENG-101                        (classrooms.0)
+    DC-08  Tuesday entry ends (13:00) before it starts (14:00)        (schedule.2)
+    DC-09  CENG301 09-11 and CENG302 10-12 overlap on Monday          (classrooms.0)
+    DC-10  CENG401 has 150 students, ENG-101 capacity is 120          (classrooms.0)
+    DC-11  scripted occupancy reading 130 exceeds capacity 120        (simulation)
+    DC-12  rule R-03 has no action (multiplicity 1..*)                (rules.2)
+    DC-13  rule R-01 turns off L2, which belongs to another classroom (rules.0)
+    DC-14  rule R-02 sets an HVAC mode on light L1                    (rules.1/actions.0)
+    DC-15  simulation time step is 0                                  (simulation)
+-->
+<classroom:ClassroomTwinModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:classroom="http://www.hacettepe.edu.tr/cmp453/group28/classroom" xsi:schemaLocation="http://www.hacettepe.edu.tr/cmp453/group28/classroom ../model/classroom.ecore" name="EngineeringBuildingInvalid">
+  <classrooms id="ENG-101" name="Engineering Building Smart Classroom" capacity="120" floor="1">
+    <equipment xsi:type="classroom:Projector" id="P1" initialState="ON"/>
+    <equipment xsi:type="classroom:Light" id="L1" initialState="ON"/>
+    <equipment xsi:type="classroom:Light" id="L1" initialState="ON"/>
+    <equipment xsi:type="classroom:HVAC" id="AC1" initialState="ON" initialMode="AUTOMATIC"/>
+    <sensors xsi:type="classroom:OccupancySensor" id="OS1" measurementInterval="5"/>
+    <sensors xsi:type="classroom:TemperatureSensor" id="TS1" measurementInterval="5"/>
+    <sensors xsi:type="classroom:IlluminanceSensor" id="OS1" measurementInterval="5"/>
+    <schedule day="MONDAY" course="//@courses.0">
+      <startTime hour="9" minute="0"/>
+      <endTime hour="11" minute="0"/>
+    </schedule>
+    <schedule day="MONDAY" course="//@courses.1">
+      <startTime hour="10" minute="0"/>
+      <endTime hour="12" minute="0"/>
+    </schedule>
+    <schedule day="TUESDAY" course="//@courses.2">
+      <startTime hour="14" minute="0"/>
+      <endTime hour="13" minute="0"/>
+    </schedule>
+    <schedule day="WEDNESDAY" course="//@courses.3">
+      <startTime hour="9" minute="0"/>
+      <endTime hour="10" minute="0"/>
+    </schedule>
+  </classrooms>
+  <classrooms id="ENG-101" name="Duplicate Id Classroom" capacity="0" floor="2">
+    <equipment xsi:type="classroom:Light" id="L2" initialState="ON"/>
+  </classrooms>
+  <courses code="CENG301" name="Software Engineering" registeredStudents="95"/>
+  <courses code="CENG302" name="Databases" registeredStudents="60"/>
+  <courses code="CENG303" name="Operating Systems" registeredStudents="40"/>
+  <courses code="CENG401" name="Graduation Project" registeredStudents="150"/>
+  <notificationService name="SystemNotifications"/>
+  <rules name="R-01" classroom="//@classrooms.0">
+    <conditions xsi:type="classroom:TemporalCondition" durationMinutes="10">
+      <condition xsi:type="classroom:ComparisonCondition" quantity="OCCUPANCY" operator="EQUAL" threshold="0.0" thresholdKind="ABSOLUTE"/>
+    </conditions>
+    <actions xsi:type="classroom:TurnOffAction" target="//@classrooms.1/@equipment.0"/>
+  </rules>
+  <rules name="R-02" classroom="//@classrooms.0">
+    <conditions xsi:type="classroom:AndCondition">
+      <operands xsi:type="classroom:ComparisonCondition" quantity="OCCUPANCY" operator="GREATER_THAN" threshold="0.0" thresholdKind="ABSOLUTE"/>
+      <operands xsi:type="classroom:ComparisonCondition" quantity="TEMPERATURE" operator="GREATER_THAN" threshold="26.0" thresholdKind="ABSOLUTE"/>
+    </conditions>
+    <actions xsi:type="classroom:SetModeAction" target="//@classrooms.0/@equipment.1" mode="COOLING"/>
+  </rules>
+  <rules name="R-03" classroom="//@classrooms.0">
+    <conditions xsi:type="classroom:ComparisonCondition" quantity="OCCUPANCY" operator="GREATER_THAN" threshold="90.0" thresholdKind="PERCENT_OF_CAPACITY"/>
+  </rules>
+  <simulations name="ENG-101 Monday Session" classroom="//@classrooms.0" day="MONDAY" durationMinutes="120" timeStepMinutes="0">
+    <startTime hour="9" minute="0"/>
+    <readings sensor="//@classrooms.0/@sensors.0" value="130.0">
+      <time hour="9" minute="0"/>
+    </readings>
+  </simulations>
+</classroom:ClassroomTwinModel>
